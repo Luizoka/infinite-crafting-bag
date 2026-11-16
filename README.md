@@ -37,7 +37,8 @@ Mod for The Binding of Isaac: Repentance+ with REPENTOGON. The Bag of Crafting s
 - The selected collectible is assigned to the native Bag of Crafting output. During the native crafting HUD render callback, the selected recipe is briefly mirrored into the native slots and then cleared; ingredients remain in the virtual inventory and are not consumed. The selection is cleared after delivery or when stock becomes insufficient. If the native bag has ingredients, preparation is refused. Mods observing or cancelling the same HUD callbacks can affect this temporary mirror; a post-render and update cleanup also attempts to restore it.
 - **Up/Down** selects an item or scrolls the ingredient inventory; holding an arrow repeats after a short delay. **Page Up/Page Down** move through the item list.
 - **R** cycles unlock filters (unlocked by default, all, locked). **Q** cycles quality filters (all, 0–4).
-- **Tab** switches between the item list and ingredient inventory. **P** selects the next player.
+- The counter and catalog are available only while a player has the Bag of Crafting, regardless of character. Losing the bag closes the catalog when no player has one.
+- **Tab** switches between the item list and ingredient inventory. **P** selects the next player who has the Bag of Crafting.
 
 The catalog considers only items discovered from the selected player's current stock. The unlock filter checks the item achievement against `PersistentGameData:Unlocked()`; items with no achievement are unlocked by default. Run restrictions are checked separately before crafting. The locked filter is not a complete list of all locked collectibles. Search uses the localized item name when available, ignores case and common Latin accents, and supports ASCII letters, digits and spaces.
 

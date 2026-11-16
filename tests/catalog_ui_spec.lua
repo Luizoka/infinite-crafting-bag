@@ -227,3 +227,18 @@ assert(ui.query=='a' and ui.searchFocused)
 press(Keyboard.KEY_BACKSPACE)
 assert(ui.query=='' and cancels==1, 'Backspace edits search without cancelling')
 print("PASS UI input: edges, held repeat, focus, filters, search, pause, busy search and release")
+
+local ownsBag = false
+player.HasCollectible = function() return ownsBag end
+tick()
+assert(not ui.open, 'losing the bag closes the catalog')
+texts = {}; ui:Render(); assert(#texts == 0, 'HUD is hidden without the bag')
+press(Keyboard.KEY_I)
+assert(not ui.open, 'catalog cannot open without the bag')
+ownsBag = true
+press(Keyboard.KEY_I)
+assert(ui.open, 'acquiring the bag enables the catalog for any character')
+ownsBag = false
+tick()
+assert(not ui.open, 'catalog closes when the bag is lost')
+print('PASS UI availability: acquisition and loss of Bag of Crafting')

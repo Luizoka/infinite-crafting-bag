@@ -176,8 +176,15 @@ end
 function UI:GetPlayer()
     local count = Game():GetNumPlayers()
     if count < 1 then return nil end
-    self.playerNumber = self.playerNumber % count
-    return Isaac.GetPlayer(self.playerNumber)
+    for offset = 0, count - 1 do
+        local number = (self.playerNumber + offset) % count
+        local player = Isaac.GetPlayer(number)
+        if player and player:HasCollectible(CollectibleType.COLLECTIBLE_BAG_OF_CRAFTING) then
+            self.playerNumber = number
+            return player
+        end
+    end
+    return nil
 end
 
 function UI:SetFocus(focus)
@@ -229,7 +236,9 @@ end
 
 function UI:HandleInput()
     if self.searchExitKey and not Input.IsButtonPressed(self.searchExitKey, 0) then self.searchExitKey = nil end
-    local enabled = self.storage.initialized and not Game():IsPaused()
+    local hasPlayer = self.storage.initialized and self:GetPlayer() ~= nil
+    if not hasPlayer then self:SetFocus("closed") end
+    local enabled = hasPlayer and not Game():IsPaused()
     local event = self.input:Poll(Isaac.GetTime(), enabled)
     local qDown = Input.IsButtonPressed(Keyboard.KEY_Q, 0)
     -- Cancel before advancing the hold timer, including on its final frame.
@@ -330,7 +339,7 @@ function UI:Update()
     self.crafting:SyncPreview()
     if Game():IsPaused() then return end
     local player = self:GetPlayer()
-    if not player then return end
+    if not player then self:SetFocus("closed"); return end
     -- Only the selected bag owner is searched. Background work is deliberately
     -- throttled so the native calculator does not compete with gameplay.
     if not self.open then
